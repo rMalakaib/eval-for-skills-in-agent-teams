@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Span",
+  "description": "A single span in the trace ledger representing a unit of work (skill, tool call, file read, or nested skill).",
+  "type": "object",
+  "required": ["span_id", "trace_id", "type", "name", "status", "start_time", "end_time"],
+  "properties": {
+    "span_id": {
+      "type": "string",
+      "description": "Unique identifier for this span"
+    },
+    "trace_id": {
+      "type": "string",
+      "description": "Trace session this span belongs to"
+    },
+    "parent_span_id": {
+      "type": ["string", "null"],
+      "description": "Span that invoked this unit of work (null for root spans)"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["skill", "tool_call", "file", "nested-skill"],
+      "description": "Category of work this span represents"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable identifier for the span (skill name, tool name, file path, etc.)"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "error", "skipped", "orphaned"],
+      "description": "Final status of this span"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when execution began"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when execution ended"
+    },
+    "duration_ms": {
+      "type": ["integer", "null"],
+      "description": "Duration in milliseconds (end_time - start_time)"
+    },
+    "input": {
+      "type": ["object", "null"],
+      "description": "Input data for the span",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "Natural-language summary of the input"
+        },
+        "params": {
+          "type": "object",
+          "description": "Actual parameters (logged for tool inputs; for skill inputs only if under ~500 chars)"
+        },
+        "byte_length": {
+          "type": "integer",
+          "description": "Size of the raw input in bytes"
+        },
+        "hash": {
+          "type": ["string", "null"],
+          "description": "Content hash for deduplication/comparison (e.g. sha256:...)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": ["object", "null"],
+      "description": "Output data for the span",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "Natural-language summary of the output"
+        },
+        "byte_length": {
+          "type": "integer",
+          "description": "Size of the raw output in bytes"
+        },
+        "hash": {
+          "type": ["string", "null"],
+          "description": "Content hash for detecting output differences across runs"
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": ["string", "null"],
+      "description": "Error message when status is 'error', null otherwise"
+    },
+    "skip_reason": {
+      "type": ["string", "null"],
+      "description": "Human-readable reason when status is 'skipped', null otherwise"
+    },
+    "condition_evals": {
+      "type": ["object", "null"],
+      "description": "Map of condition_key to boolean value for branching decisions evaluated during this span",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "validation": {
+      "type": ["object", "null"],
+      "description": "Manifest cross-reference validation results (populated at span-end for skill-type spans)",
+      "properties": {
+        "expected_tools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tools the manifest says this skill should use"
+        },
+        "actual_tools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tools actually invoked during this span"
+        },
+        "missing_tools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Expected tools that were not invoked"
+        },
+        "unexpected_tools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Tools invoked that are not in the manifest for this skill"
+        },
+        "output_fields_present": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Expected output fields that were produced"
+        },
+        "output_fields_missing": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Expected output fields that were not produced"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

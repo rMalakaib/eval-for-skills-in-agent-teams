@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ManifestReport",
+  "description": "Validation report produced alongside the skill manifest by the Skill Manifest Command.",
+  "type": "object",
+  "required": ["generated_at", "manifest_checksum", "skill_count", "skills_discovered", "tool_mappings_summary", "ambiguities", "warnings", "status"],
+  "properties": {
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when the report was generated"
+    },
+    "manifest_checksum": {
+      "type": "string",
+      "description": "SHA-256 hash of the skill_manifest.json file contents (e.g. sha256:e3b0c44298fc1c149...)"
+    },
+    "skill_count": {
+      "type": "integer",
+      "description": "Total number of skills discovered and included in the manifest"
+    },
+    "skills_discovered": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of skill names found during discovery"
+    },
+    "tool_mappings_summary": {
+      "type": "object",
+      "description": "Aggregate counts of tool necessity classifications across all skills",
+      "properties": {
+        "always": {
+          "type": "integer",
+          "description": "Number of tool mappings classified as always"
+        },
+        "conditional": {
+          "type": "integer",
+          "description": "Number of tool mappings classified as conditional"
+        },
+        "fallback": {
+          "type": "integer",
+          "description": "Number of tool mappings classified as fallback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ambiguities": {
+      "type": "array",
+      "description": "Cases where the command could not confidently classify a tool or skill reference",
+      "items": {
+        "type": "object",
+        "required": ["skill", "tool", "reason", "defaulted_to"],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "description": "Skill containing the ambiguous reference"
+          },
+          "tool": {
+            "type": "string",
+            "description": "Tool or skill name that was ambiguously referenced"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the classification was ambiguous"
+          },
+          "defaulted_to": {
+            "type": "string",
+            "enum": ["always", "conditional", "fallback"],
+            "description": "The default classification chosen"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Non-blocking warnings encountered during manifest generation"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["clean", "generated_with_ambiguities"],
+      "description": "Overall status of the manifest generation"
+    }
+  },
+  "additionalProperties": false
+}

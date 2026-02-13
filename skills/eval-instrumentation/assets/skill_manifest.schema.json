@@ -1,0 +1,185 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SkillManifest",
+  "description": "Dynamically generated manifest describing all skills in the skill tree, their tool usage, invocations, inputs, and outputs.",
+  "type": "object",
+  "required": ["manifest_version", "generated_at", "generator", "skills"],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "description": "Schema version for the manifest itself"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of when the manifest was generated"
+    },
+    "generator": {
+      "type": "string",
+      "description": "Name/path of the skill manifest command that produced this"
+    },
+    "skills": {
+      "type": "object",
+      "description": "Map of skill name to SkillEntry",
+      "additionalProperties": {
+        "$ref": "#/definitions/SkillEntry"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "SkillEntry": {
+      "type": "object",
+      "required": ["skill_path", "description", "tool_usage", "skill_invocations", "inputs", "outputs"],
+      "properties": {
+        "skill_path": {
+          "type": "string",
+          "description": "Filesystem path to the SKILL.md"
+        },
+        "description": {
+          "type": "string",
+          "description": "One-line purpose of this skill"
+        },
+        "context_files": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ContextFileRef" },
+          "description": "Other .md or data files this skill reads"
+        },
+        "tool_usage": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ToolUsageEntry" },
+          "description": "Tools this skill uses and their necessity classification"
+        },
+        "skill_invocations": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/SkillInvocationEntry" },
+          "description": "Other skills this skill invokes"
+        },
+        "inputs": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/IOField" },
+          "description": "Expected input fields for this skill"
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/IOField" },
+          "description": "Expected output fields from this skill"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolUsageEntry": {
+      "type": "object",
+      "required": ["tool_name", "necessity", "purpose"],
+      "properties": {
+        "tool_name": {
+          "type": "string",
+          "description": "Name of the tool"
+        },
+        "necessity": {
+          "type": "string",
+          "enum": ["always", "conditional", "fallback"],
+          "description": "always: used every run. conditional: used only when condition is met. fallback: used only when primary path fails."
+        },
+        "condition": {
+          "type": "string",
+          "description": "Human-readable condition under which this tool is used. Required when necessity is conditional."
+        },
+        "condition_key": {
+          "type": "string",
+          "description": "Machine-readable key that maps to a runtime boolean"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "What the tool is doing in this skill's context"
+        },
+        "expected_count": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "description": "Minimum expected invocation count"
+            },
+            "max": {
+              "type": ["integer", "null"],
+              "description": "Maximum expected invocation count (null means unbounded)"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "SkillInvocationEntry": {
+      "type": "object",
+      "required": ["skill_name", "necessity", "purpose"],
+      "properties": {
+        "skill_name": {
+          "type": "string",
+          "description": "Name of the invoked skill"
+        },
+        "necessity": {
+          "type": "string",
+          "enum": ["always", "conditional", "fallback"],
+          "description": "When this skill invocation is expected"
+        },
+        "condition": {
+          "type": "string",
+          "description": "Human-readable condition for invocation"
+        },
+        "condition_key": {
+          "type": "string",
+          "description": "Machine-readable key that maps to a runtime boolean"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Why this skill is invoked from the parent skill"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ContextFileRef": {
+      "type": "object",
+      "required": ["path", "purpose"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Filesystem path to the context file"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "What information this file provides to the skill"
+        }
+      },
+      "additionalProperties": false
+    },
+    "IOField": {
+      "type": "object",
+      "required": ["name", "necessity"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Field name"
+        },
+        "type": {
+          "type": "string",
+          "description": "Data type of the field (e.g. string, object, array)"
+        },
+        "description": {
+          "type": "string",
+          "description": "What this field represents"
+        },
+        "necessity": {
+          "type": "string",
+          "enum": ["required", "conditional"],
+          "description": "Whether this field is always present or conditionally present"
+        },
+        "condition": {
+          "type": "string",
+          "description": "When necessity is conditional, describes when this field is present"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

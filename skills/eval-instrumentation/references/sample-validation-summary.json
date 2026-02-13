@@ -1,0 +1,78 @@
+{
+  "trace_id": "trace-7a3f9b2e-4d1c-48e6-a5f0-1234567890ab",
+  "agent_id": "agent-a",
+  "finalized_at": "2025-02-12T10:05:00Z",
+  "total_spans": 4,
+  "completed_spans": 2,
+  "orphaned_spans": 1,
+  "orphaned_span_ids": ["span-dd001122"],
+  "error_spans": 0,
+  "skipped_spans": 1,
+  "tool_call_count": 6,
+  "attestation_count": 3,
+  "condition_eval_count": 3,
+  "error_event_count": 0,
+  "attestation_issues": [
+    {
+      "span_id": "span-a1b2c3d4",
+      "skill_name": "prd_structure_analyzer",
+      "expected_always": ["view"],
+      "attested": ["view", "create_file"],
+      "span_logged": ["view"],
+      "issues": []
+    },
+    {
+      "span_id": "span-3a4b5c6d",
+      "skill_name": "prd_section_generator",
+      "expected_always": ["view", "create_file"],
+      "attested": ["view", "create_file"],
+      "span_logged": ["view"],
+      "issues": [
+        {
+          "tool": "create_file",
+          "diagnosis": "logging_hook_dropped",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "span_id": "span-ff001122",
+      "skill_name": "prd_formatting_fixer",
+      "expected_always": ["view"],
+      "attested": [],
+      "span_logged": [],
+      "issues": [
+        {
+          "tool": "view",
+          "diagnosis": "missing_never_called",
+          "severity": "error"
+        }
+      ]
+    }
+  ],
+  "skip_handling": [
+    {
+      "span_id": "span-ee001122",
+      "skill_name": "prd_formatting_fixer",
+      "status": "skipped",
+      "skip_reason": "PRD formatting is already compliant with all rules. No fixes needed.",
+      "condition_evals": {
+        "prd_has_formatting_issues": false
+      },
+      "manifest_necessity": "conditional",
+      "verdict": "correct_skip"
+    }
+  ],
+  "orphan_details": [
+    {
+      "span_id": "span-dd001122",
+      "skill_name": "prd_section_generator",
+      "started_at": "2025-02-12T10:02:30Z",
+      "auto_closed_at": "2025-02-12T10:05:00Z",
+      "reason": "Auto-closed at FINALIZE_TRACE: no matching span_end found"
+    }
+  ],
+  "manifest_warnings": [],
+  "manifest_errors": [],
+  "status": "issues_found"
+}

@@ -1,0 +1,31 @@
+# Secrets (never commit actual secrets)
+secrets.env
+
+# Trace data (runtime artifacts)
+trace/
+*.jsonl
+
+# Quarantined ledgers
+quarantine/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Node (if any tooling)
+node_modules/

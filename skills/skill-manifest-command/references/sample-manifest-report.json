@@ -1,0 +1,27 @@
+{
+  "generated_at": "2025-02-12T09:59:00Z",
+  "manifest_checksum": "sha256:8f14e45fceea167a5a36dedd4bea2543",
+  "skill_count": 3,
+  "skills_discovered": [
+    "prd_structure_analyzer",
+    "prd_section_generator",
+    "prd_formatting_fixer"
+  ],
+  "tool_mappings_summary": {
+    "always": 5,
+    "conditional": 3,
+    "fallback": 2
+  },
+  "ambiguities": [
+    {
+      "skill": "prd_formatting_fixer",
+      "tool": "bash_tool",
+      "reason": "Context says 'may use bash_tool for complex reformatting' -- unclear if conditional or always",
+      "defaulted_to": "conditional"
+    }
+  ],
+  "warnings": [
+    "prd_section_generator: context file 'section_templates.md' referenced but file not found at discovery time"
+  ],
+  "status": "generated_with_ambiguities"
+}

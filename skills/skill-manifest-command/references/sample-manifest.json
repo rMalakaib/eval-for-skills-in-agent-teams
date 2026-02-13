@@ -1,0 +1,185 @@
+{
+  "manifest_version": "1.0",
+  "generated_at": "2025-02-12T09:59:00Z",
+  "generator": "/mnt/skills/user/prd_pipeline/skill-manifest-command/SKILL.md",
+  "skills": {
+    "prd_structure_analyzer": {
+      "skill_path": "/mnt/skills/user/prd_pipeline/structure_analyzer/SKILL.md",
+      "description": "Analyzes draft PRD structure and identifies gaps against a required section template",
+      "context_files": [
+        {
+          "path": "/mnt/skills/user/prd_pipeline/templates/required_sections.md",
+          "purpose": "Defines the 8 required PRD sections used for gap analysis"
+        }
+      ],
+      "tool_usage": [
+        {
+          "tool_name": "view",
+          "necessity": "always",
+          "purpose": "Read the draft PRD file and section template for comparison",
+          "expected_count": { "min": 1, "max": 3 }
+        },
+        {
+          "tool_name": "create_file",
+          "necessity": "conditional",
+          "condition": "Draft PRD is missing required sections",
+          "condition_key": "prd_has_missing_sections",
+          "purpose": "Generate placeholder sections for missing content",
+          "expected_count": { "min": 1, "max": null }
+        },
+        {
+          "tool_name": "bash_tool",
+          "necessity": "fallback",
+          "condition": "view tool fails to read the file",
+          "condition_key": "view_tool_failed",
+          "purpose": "Fallback file reading via cat or hexdump",
+          "expected_count": { "min": 1, "max": 1 }
+        }
+      ],
+      "skill_invocations": [
+        {
+          "skill_name": "prd_section_generator",
+          "necessity": "conditional",
+          "condition": "PRD is missing 2+ required sections",
+          "condition_key": "prd_needs_section_generation",
+          "purpose": "Generate content for missing sections"
+        }
+      ],
+      "inputs": [
+        {
+          "name": "draft_prd_path",
+          "type": "string",
+          "description": "Path to the draft PRD file",
+          "necessity": "required"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "structure_assessment",
+          "type": "object",
+          "description": "Analysis of PRD completeness with section-by-section breakdown",
+          "necessity": "required"
+        },
+        {
+          "name": "generated_sections",
+          "type": "array",
+          "description": "Sections that were generated to fill gaps",
+          "necessity": "conditional",
+          "condition": "When missing sections are detected and generated"
+        }
+      ]
+    },
+    "prd_section_generator": {
+      "skill_path": "/mnt/skills/user/prd_pipeline/section_generator/SKILL.md",
+      "description": "Generates content for missing PRD sections based on context from existing sections",
+      "context_files": [
+        {
+          "path": "/mnt/skills/user/prd_pipeline/templates/section_templates.md",
+          "purpose": "Section-specific templates with expected structure and prompts"
+        }
+      ],
+      "tool_usage": [
+        {
+          "tool_name": "view",
+          "necessity": "always",
+          "purpose": "Read the draft PRD to understand context for section generation",
+          "expected_count": { "min": 1, "max": 2 }
+        },
+        {
+          "tool_name": "create_file",
+          "necessity": "always",
+          "purpose": "Write generated section content to the PRD file",
+          "expected_count": { "min": 1, "max": null }
+        },
+        {
+          "tool_name": "bash_tool",
+          "necessity": "fallback",
+          "condition": "create_file fails due to permissions or path issues",
+          "condition_key": "create_file_failed",
+          "purpose": "Fallback file writing via shell redirection",
+          "expected_count": { "min": 1, "max": 1 }
+        }
+      ],
+      "skill_invocations": [],
+      "inputs": [
+        {
+          "name": "draft_prd_path",
+          "type": "string",
+          "description": "Path to the draft PRD file",
+          "necessity": "required"
+        },
+        {
+          "name": "missing_sections",
+          "type": "array",
+          "description": "List of section names to generate",
+          "necessity": "required"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "generated_sections",
+          "type": "array",
+          "description": "List of section names that were successfully generated",
+          "necessity": "required"
+        }
+      ]
+    },
+    "prd_formatting_fixer": {
+      "skill_path": "/mnt/skills/user/prd_pipeline/formatting_fixer/SKILL.md",
+      "description": "Validates and fixes PRD formatting issues (heading levels, link syntax, list formatting)",
+      "context_files": [
+        {
+          "path": "/mnt/skills/user/prd_pipeline/templates/formatting_rules.md",
+          "purpose": "Defines markdown formatting standards for PRDs"
+        }
+      ],
+      "tool_usage": [
+        {
+          "tool_name": "view",
+          "necessity": "always",
+          "purpose": "Read the PRD file to check formatting",
+          "expected_count": { "min": 1, "max": 2 }
+        },
+        {
+          "tool_name": "create_file",
+          "necessity": "conditional",
+          "condition": "PRD has formatting issues that need fixing",
+          "condition_key": "prd_has_formatting_issues",
+          "purpose": "Write the reformatted PRD content",
+          "expected_count": { "min": 1, "max": 1 }
+        },
+        {
+          "tool_name": "bash_tool",
+          "necessity": "conditional",
+          "condition": "Complex reformatting requires sed/awk operations",
+          "condition_key": "needs_complex_reformatting",
+          "purpose": "Run shell commands for pattern-based reformatting",
+          "expected_count": { "min": 1, "max": 3 }
+        }
+      ],
+      "skill_invocations": [],
+      "inputs": [
+        {
+          "name": "prd_path",
+          "type": "string",
+          "description": "Path to the PRD file to validate and fix",
+          "necessity": "required"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "formatting_report",
+          "type": "object",
+          "description": "Summary of formatting issues found and fixes applied",
+          "necessity": "required"
+        },
+        {
+          "name": "issues_fixed",
+          "type": "integer",
+          "description": "Count of formatting issues that were corrected",
+          "necessity": "required"
+        }
+      ]
+    }
+  }
+}

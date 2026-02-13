@@ -1,0 +1,6 @@
+{
+  "name": "eval-skill-library",
+  "version": "0.1.0",
+  "description": "Eval + tracing observability for Claude skill pipelines with JSONL ledgers, orchestrator inbox, and LangSmith export",
+  "skills_directory": "../skills"
+}

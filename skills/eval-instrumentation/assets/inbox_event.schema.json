@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InboxEvent",
+  "description": "A structured event pushed to the shared orchestrator inbox. Uses oneOf to discriminate by event_type.",
+  "oneOf": [
+    {
+      "type": "object",
+      "title": "SpanStartEvent",
+      "required": ["event_type", "span_id", "skill_name", "agent_id", "timestamp", "trace_id"],
+      "properties": {
+        "event_type": { "type": "string", "const": "span_start" },
+        "span_id": { "type": "string" },
+        "skill_name": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "trace_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "SpanEndEvent",
+      "required": ["event_type", "span_id", "skill_name", "agent_id", "status", "timestamp", "trace_id"],
+      "properties": {
+        "event_type": { "type": "string", "const": "span_end" },
+        "span_id": { "type": "string" },
+        "skill_name": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["ok", "error", "skipped", "orphaned"] },
+        "skip_reason": { "type": ["string", "null"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "trace_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "ToolCallEvent",
+      "required": ["event_type", "span_id", "tool_name", "agent_id", "status", "timestamp", "trace_id"],
+      "properties": {
+        "event_type": { "type": "string", "const": "tool_call" },
+        "span_id": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["ok", "error"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "trace_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "ToolAttestationEvent",
+      "required": ["event_type", "span_id", "skill_name", "agent_id", "tools_called", "timestamp", "trace_id"],
+      "properties": {
+        "event_type": { "type": "string", "const": "tool_attestation" },
+        "span_id": { "type": "string" },
+        "skill_name": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "tools_called": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "trace_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "ConditionEvalEvent",
+      "required": ["event_type", "span_id", "condition_key", "value", "agent_id", "timestamp", "trace_id"],
+      "properties": {
+        "event_type": { "type": "string", "const": "condition_eval" },
+        "span_id": { "type": "string" },
+        "condition_key": { "type": "string" },
+        "value": { "type": "boolean" },
+        "agent_id": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "trace_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "ErrorEvent",
+      "required": ["event_type", "span_id", "agent_id", "error_summary", "timestamp", "trace_id"],
+      "properties": {
+        "event_type": { "type": "string", "const": "error" },
+        "span_id": { "type": "string" },
+        "skill_name": { "type": ["string", "null"] },
+        "tool_name": { "type": ["string", "null"] },
+        "agent_id": { "type": "string" },
+        "error_summary": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "trace_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "title": "HeartbeatEvent",
+      "required": ["event_type", "agent_id", "trace_id", "active_span_id", "activity", "timestamp"],
+      "properties": {
+        "event_type": { "type": "string", "const": "heartbeat" },
+        "agent_id": { "type": "string" },
+        "trace_id": { "type": "string" },
+        "active_span_id": { "type": "string" },
+        "activity": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    }
+  ]
+}
